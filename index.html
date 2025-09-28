@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine — Cute Prompt</title>
+  <style>
+    :root{
+      --bg:#ffeef6;
+      --card:#fff;
+      --accent:#ff4da6;
+      --muted:#7a4a5a;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;display:flex;align-items:center;justify-content:center;
+      background: radial-gradient(circle at 10% 10%, #fff0f6 0%, var(--bg) 35%), linear-gradient(135deg,#fff 0%, #fff0f0 100%);
+      background-attachment: fixed;
+    }
+    .card{
+      width:340px;padding:28px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.12);
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), var(--card));
+      text-align:center;position:relative;overflow:hidden;
+    }
+    h1{margin:0 0 8px;font-size:22px;color:var(--accent);letter-spacing:1px}
+    p{margin:0 0 18px;color:var(--muted);line-height:1.4}
+    .msg{font-weight:600;margin-bottom:18px}
+    .buttons{display:flex;gap:10px;justify-content:center}
+    button{flex:1;padding:12px 10px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
+    .accept{background:linear-gradient(90deg,var(--accent),#ff7ab0);color:white}
+    .reject{background:transparent;border:2px solid #ffd8ec;color:var(--accent)}
+    .small{font-size:12px;color:#a36a80;margin-top:12px}
+
+    /* popup */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s}
+    .overlay.open{opacity:1;pointer-events:auto}
+    .modal{width:320px;background:white;padding:20px;border-radius:14px;text-align:center;transform:translateY(8px);transition:transform .28s}
+    .overlay.open .modal{transform:translateY(0)}
+    .modal h2{margin:0 0 8px;color:var(--accent)}
+    .modal p{color:#6b4b5a;margin-bottom:14px}
+    .modal .ok{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,#ff4da6,#ff7ab0);color:white;font-weight:700}
+
+    /* little heart animation */
+    .hearts{position:absolute;inset:0;pointer-events:none}
+    .heart{position:absolute;width:18px;height:18px;background:var(--accent);transform:rotate(-45deg);border-radius:3px;opacity:0.9}
+    .heart:before,.heart:after{content:'';position:absolute;width:18px;height:18px;background:var(--accent);border-radius:50%}
+    .heart:before{top:-9px;left:0}
+    .heart:after{left:9px;top:0}
+
+    @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-160px) scale(.6);opacity:0}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Valentine</h1>
+    <p class="msg">Bé iuu ơi choo anhh xinn lỗi nhóooo</p>
+    <p>Bé hong chọn hoặc thoát là tha lỗi cho anh đó</p>
+
+    <div class="buttons">
+      <button class="accept" id="btnAccept">Em chấp nhận</button>
+      <button class="reject" id="btnReject">Không bao giờ</button>
+    </div>
+    <div class="small">(Nhấn "Em chấp nhận" để xem điều ngọt ngào)</div>
+
+    <div class="hearts" id="hearts"></div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>Yayyyy 💖</h2>
+      <p>Anh biết mà! Anh yêu em rất nhiều. Chúng mình đi ăn kem nhé?</p>
+      <button class="ok" id="okBtn">OK, yêu anh</button>
+    </div>
+  </div>
+
+  <script>
+    const btnAccept = document.getElementById('btnAccept');
+    const btnReject = document.getElementById('btnReject');
+    const overlay = document.getElementById('overlay');
+    const hearts = document.getElementById('hearts');
+    const okBtn = document.getElementById('okBtn');
+
+    // Khi nhấn "Em chấp nhận"
+    btnAccept.addEventListener('click', ()=>{
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+      spawnHearts(16);
+    });
+
+    // Khi đóng popup
+    okBtn.addEventListener('click', ()=>{
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden','true');
+    });
+
+    // "Không bao giờ" di chuyển khi chuột tới
+    btnReject.addEventListener('mousemove', (e)=>{
+      const dx = (Math.random()*2-1)*30;
+      const dy = (Math.random()*2-1)*8;
+      btnReject.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    btnReject.addEventListener('mouseleave', ()=>{ btnReject.style.transform='translate(0,0)'; });
+
+    // tạo trái tim
+    function spawnHearts(n){
+      for(let i=0;i<n;i++){
+        const h = document.createElement('div');
+        h.className='heart';
+        const x = Math.random()*100;
+        const size = 12 + Math.random()*20;
+        h.style.left = x + '%';
+        h.style.width = size+'px';
+        h.style.height = size+'px';
+        h.style.top = (60 + Math.random()*40) + '%';
+        h.style.opacity = 0.95;
+        const dur = 1800 + Math.random()*1600;
+        h.style.animation = `floatUp ${dur}ms ease-out forwards`;
+        hearts.appendChild(h);
+        setTimeout(()=>{ h.remove(); }, dur+50);
+      }
+    }
+
+    // Nếu click "Không bao giờ"
+    btnReject.addEventListener('click', ()=>{
+      alert('Ôi không! Anh sẽ xin lỗi nhé ❤️');
+    });
+  </script>
+</body>
+</html>
